@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Cek Nutrisi Otak</title>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial;
+    background:#c8f7c5;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+.page { display:none; width:80%; text-align:center; }
+.active { display:block; }
+
+.title {
+    color:#2e7d32;
+    font-size:28px;
+    font-weight:bold;
+}
+
+button {
+    margin-top:20px;
+    padding:10px 25px;
+    background:#2196f3;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.box {
+    background:#fff3b0;
+    padding:20px;
+    border-radius:10px;
+}
+
+#foodList { text-align:left; }
+input {
+    width:90%;
+    padding:8px;
+    margin:5px 0;
+}
+
+.result {
+    margin-top:20px;
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    text-align:left;
+}
+</style>
+
+</head>
+<body>
+
+<div id="page1" class="page active">
+    <div class="title">
+        CEK SEBERAPA CUKUP NUTRISI DARI MAKANAN YANG KAMU KONSUMSI UNTUK OTAKMU
+    </div>
+    <button onclick="startGame()">MULAI</button>
+</div>
+
+<div id="page2" class="page">
+    <div class="box">
+        <h3>Tuliskan apa yang sudah kamu makan dengan lengkap!</h3>
+        <div id="foodList"></div>
+        <button onclick="addInput()">Tambah</button>
+        <button onclick="hitung()">Enter</button>
+    </div>
+
+    <div id="output" class="result"></div>
+</div>
+
+<script>
+
+// === DATA LAMA (UTUH) + TAMBAHAN BARU ===
+const foods = [
+{nama:"nasi ayam",nutrisi:["Karbohidrat","Protein","Lemak","Vitamin"]},
+{nama:"nasi padang",nutrisi:["Karbohidrat","Protein","Lemak","Zat besi"]},
+{nama:"mie instan",nutrisi:["Karbohidrat","Lemak","Sodium"]},
+{nama:"indomie",nutrisi:["Karbohidrat","Lemak","Sodium"]},
+{nama:"indomie telur",nutrisi:["Karbohidrat","Protein","Lemak","Sodium"]},
+{nama:"fried chicken",nutrisi:["Protein","Lemak","Sodium"]},
+{nama:"burger",nutrisi:["Karbohidrat","Protein","Lemak","Serat"]},
+{nama:"pasta",nutrisi:["Karbohidrat","Protein","Lemak"]},
+{nama:"pizza",nutrisi:["Karbohidrat","Protein","Lemak","Sodium"]},
+{nama:"seblak",nutrisi:["Karbohidrat","Protein","Lemak","Sodium"]},
+
+{nama:"samyang",nutrisi:["Karbohidrat","Lemak","Sodium"]},
+{nama:"ramyeon",nutrisi:["Karbohidrat","Lemak","Sodium"]},
+{nama:"ramen",nutrisi:["Karbohidrat","Lemak","Sodium"]},
+
+{nama:"kopi susu",nutrisi:["Kafein","Gula","Lemak"]},
+{nama:"boba",nutrisi:["Gula","Karbohidrat"]},
+{nama:"teh manis",nutrisi:["Gula"]},
+{nama:"ciki",nutrisi:["Karbohidrat","Lemak"]},
+{nama:"biskuit",nutrisi:["Karbohidrat","Gula","Lemak"]},
+{nama:"dessert",nutrisi:["Karbohidrat","Gula","Lemak"]},
+{nama:"telur",nutrisi:["Protein","Lemak","Vitamin"]},
+{nama:"roti",nutrisi:["Karbohidrat"]},
+{nama:"susu",nutrisi:["Protein","Vitamin"]},
+{nama:"buah",nutrisi:["Serat","Vitamin"]},
+
+{nama:"nasi goreng",nutrisi:["Karbohidrat","Protein","Lemak"]},
+{nama:"bakmi",nutrisi:["Karbohidrat","Protein","Lemak"]},
+{nama:"mie ayam",nutrisi:["Karbohidrat","Protein","Lemak"]},
+{nama:"mie pangsit",nutrisi:["Karbohidrat","Protein","Lemak"]},
+
+{nama:"rendang",nutrisi:["Protein","Lemak"]},
+{nama:"soto",nutrisi:["Protein","Air"]},
+{nama:"rawon",nutrisi:["Protein","Lemak"]},
+{nama:"bakso",nutrisi:["Protein","Lemak"]},
+{nama:"sushi",nutrisi:["Karbohidrat","Protein","Lemak"]},
+
+{nama:"gorengan",nutrisi:["Karbohidrat","Lemak"]},
+{nama:"mie nyemek",nutrisi:["Karbohidrat","Lemak"]},
+{nama:"mie bangladesh",nutrisi:["Karbohidrat","Protein","Lemak"]},
+{nama:"pisang goreng",nutrisi:["Karbohidrat","Lemak"]},
+{nama:"ayam katsu",nutrisi:["Karbohidrat","Protein","Lemak"]},
+{nama:"sosis",nutrisi:["Protein","Lemak"]},
+{nama:"mie gacoan",nutrisi:["Karbohidrat","Lemak"]},
+
+{nama:"jus buah",nutrisi:["Vitamin","Air"]},
+{nama:"makaroni",nutrisi:["Karbohidrat","Lemak"]},
+{nama:"pudding",nutrisi:["Karbohidrat","Gula"]},
+{nama:"salad buah",nutrisi:["Vitamin","Serat"]},
+
+{nama:"tahu",nutrisi:["Protein","Lemak"]},
+{nama:"tempe",nutrisi:["Protein","Serat","Vitamin"]},
+{nama:"sate",nutrisi:["Protein","Lemak"]},
+{nama:"donat",nutrisi:["Karbohidrat","Gula","Lemak"]},
+{nama:"martabak",nutrisi:["Karbohidrat","Protein","Lemak"]},
+{nama:"sayur",nutrisi:["Vitamin","Serat"]},
+
+{nama:"siomay",nutrisi:["Protein","Karbohidrat","Lemak"]},
+{nama:"dimsum",nutrisi:["Protein","Lemak","Karbohidrat"]},
+{nama:"nugget",nutrisi:["Protein","Lemak","Sodium"]},
+{nama:"pentol",nutrisi:["Karbohidrat","Protein","Sodium"]},
+{nama:"cilok",nutrisi:["Karbohidrat","Protein"]},
+{nama:"bubur ayam",nutrisi:["Karbohidrat","Protein","Lemak"]},
+{nama:"jus alpukat",nutrisi:["Lemak","Vitamin","Gula"]},
+{nama:"es teler",nutrisi:["Karbohidrat","Lemak","Gula"]},
+{nama:"es campur",nutrisi:["Karbohidrat","Gula","Vitamin"]},
+{nama:"es teh",nutrisi:["Air","Gula"]},
+{nama:"es jeruk",nutrisi:["Vitamin","Gula"]},
+{nama:"lychee tea",nutrisi:["Gula","Vitamin"]},
+{nama:"matcha",nutrisi:["Antioksidan","Kafein","Gula"]},
+{nama:"pop ice",nutrisi:["Gula","Karbohidrat"]},
+{nama:"es oyen",nutrisi:["Gula","Lemak","Karbohidrat"]}
+];
+
+const kebutuhan = ["Karbohidrat","Protein","Lemak","Vitamin","Serat","Air"];
+
+function deteksiAI(text){
+    let hasil = new Set();
+    let t = text.toLowerCase();
+
+    if(/kayu|batu|plastik|besi|tanah|kertas/.test(t)){
+        return [];
+    }
+
+    if(/nasi|mie|mi|ramen|samyang|pasta|roti|tepung|kentang|dimsum|cilok|pentol|bubur/.test(t))
+        hasil.add("Karbohidrat");
+
+    if(/ayam|daging|ikan|udang|telur|bakso|sosis|nugget|siomay/.test(t))
+        hasil.add("Protein");
+
+    if(/goreng|minyak|katsu|crispy|keju|coklat|choco|mentega|alpukat/.test(t))
+        hasil.add("Lemak");
+
+    if(/buah|sayur|jus|jeruk/.test(t)){
+        hasil.add("Vitamin");
+        hasil.add("Serat");
+    }
+
+    if(/kuah|air|minum|teh/.test(t))
+        hasil.add("Air");
+
+    if(/kopi|matcha/.test(t))
+        hasil.add("Kafein");
+
+    if(/manis|gula|es|boba|pop ice|lychee/.test(t))
+        hasil.add("Gula");
+
+    if(hasil.size===0){
+        if(/siomay|dimsum|jajan|snack/.test(t)){
+            hasil.add("Karbohidrat");
+            hasil.add("Lemak");
+        }else{
+            return [];
+        }
+    }
+
+    return Array.from(hasil);
+}
+
+function startGame(){
+    page1.classList.remove("active");
+    page2.classList.add("active");
+    addInput();
+}
+
+function addInput(){
+    let div=document.createElement("div");
+    let num=foodList.children.length+1;
+    div.innerHTML=num+". <input type='text'>";
+    foodList.appendChild(div);
+}
+
+function hitung(){
+    let inputs=document.querySelectorAll("#foodList input");
+    let nutrisi=new Set();
+    let detail="";
+    let valid=false;
+
+    inputs.forEach(i=>{
+        let vals=i.value.toLowerCase().split(",");
+
+        vals.forEach(v=>{
+            let val=v.trim();
+            if(!val) return;
+
+            let ketemu=false;
+
+            foods.forEach(f=>{
+                if(val.includes(f.nama)){
+                    ketemu=true; valid=true;
+                    f.nutrisi.forEach(x=>nutrisi.add(x));
+                    detail+=`<p><b>${f.nama}</b>: ${f.nutrisi.join(", ")}</p>`;
+                }
+            });
+
+            if(!ketemu){
+                let ai=deteksiAI(val);
+
+                if(ai.length>0){
+                    valid=true;
+                    ai.forEach(x=>nutrisi.add(x));
+                    detail+=`<p><b>${val}</b>: ${ai.join(", ")}</p>`;
+                }
+            }
+        });
+    });
+
+    if(!valid){
+        output.innerHTML="Bukan makanan/minuman.";
+        return;
+    }
+
+    let persen=Math.floor((nutrisi.size/kebutuhan.length)*100);
+
+    let kategori="",deskripsi="";
+
+    if(persen<30){
+        kategori="Kritis banget";
+        deskripsi="Otak kamu hampir kehabisan energi. Fokus menurun drastis, mudah pusing, dan sulit memahami pelajaran. Belajar dalam kondisi ini seperti mencoba lari tanpa tenaga";
+    }else if(persen<50){
+        kategori="Kurang optimal";
+        deskripsi="Energi otak kamu belum cukup, konsentrasi mulai terganggu, mudah ngantuk, dan informasi sulit tersimpan dengan baik.";
+    }else if(persen<=80){
+        kategori="Cukup";
+        deskripsi="Otak kamu bekerja cukup baik, tapi belum maksimal. Kamu masih bisa mengikuti pelajaran, tapi performa belum optimal.";
+    }else{
+        kategori="Optimal / siap tempur";
+        deskripsi="otak kamu dalam kondisi terbaik. Fokus tinggi, daya ingat kuat, dan siap menyerap pelajaran dengan maksimal.";
+    }
+
+    let kurang=kebutuhan.filter(x=>!nutrisi.has(x));
+
+    output.innerHTML=`
+        <h3>Hasil Analisis</h3>
+        ${detail}
+        <hr>
+        <p><b>Persentase:</b> ${persen}%</p>
+        <p><b>Kategori:</b> ${kategori}</p>
+        <p>${deskripsi}</p>
+        <p><b>Nutrisi yang dibutuhkan:</b> ${kurang.join(", ")||"Tidak ada"}</p>
+    `;
+}
+</script>
+
+</body>
+</html>
